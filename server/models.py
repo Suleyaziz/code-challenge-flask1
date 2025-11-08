@@ -14,3 +14,25 @@ class Camper(db.Model,SerializerMixin):
 
     signups= db.relationship('Signup', back_populates='camper',cascade='all, delete-orphan')
     activities= db.relationships('Activity',secondary='signups',back_populates='campers')
+
+    serializer=('-camper.signups','-activity.signups')
+
+    @validates('name')
+    def validate_name(self,key,name):
+        if not name:
+            raise ValueError("Name is required")
+        return name
+    
+    @validates('age')
+    def validate_age(self,key,age):
+        if not isinstance(age,int) or age <8 or age>18:
+            raise ValueError("Age must be between 8 and 18")
+        return age
+    
+    def __repr__(self):
+        return f'<Camper {self.id}: {self.name}>'
+
+            
+    
+
+        
