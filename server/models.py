@@ -31,6 +31,25 @@ class Camper(db.Model,SerializerMixin):
     
     def __repr__(self):
         return f'<Camper {self.id}: {self.name}>'
+    
+
+class Activity(db.Model, SerializerMixin):
+    __tablename__ = 'activities'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String, nullable=False)
+    difficulty = db.Column(db.Integer, nullable=False)
+    
+    signups = db.relationship('Signup', back_populates='activity', cascade='all, delete-orphan')
+    campers = db.relationship('Camper', secondary='signups', back_populates='activities')
+    
+    serialize_rules = ('-signups.activity', '-campers.activities')
+    
+    def __repr__(self):
+        return f'<Activity {self.id}: {self.name}>'
+
+
+
 
             
     
