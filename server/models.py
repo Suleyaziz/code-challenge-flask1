@@ -40,9 +40,11 @@ class Activity(db.Model, SerializerMixin):
     name = db.Column(db.String, nullable=False)
     difficulty = db.Column(db.Integer, nullable=False)
     
+    #relationships
     signups = db.relationship('Signup', back_populates='activity', cascade='all, delete-orphan')
     campers = db.relationship('Camper', secondary='signups', back_populates='activities')
     
+    #serialization rules
     serialize_rules = ('-signups.activity', '-campers.activities')
     
     def __repr__(self):
