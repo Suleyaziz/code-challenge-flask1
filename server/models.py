@@ -51,7 +51,30 @@ class Activity(db.Model, SerializerMixin):
         return f'<Activity {self.id}: {self.name}>'
 
 
-
+class Signup(db.Model, SerializerMixin):
+    __tablename__ = 'signups'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    time = db.Column(db.Integer, nullable=False)
+    camper_id = db.Column(db.Integer, db.ForeignKey('campers.id'), nullable=False)
+    activity_id = db.Column(db.Integer, db.ForeignKey('activities.id'), nullable=False)
+    
+    # Relationships
+    camper = db.relationship('Camper', back_populates='signups')
+    activity = db.relationship('Activity', back_populates='signups')
+    
+    # Serialization rules
+    serialize_rules = ('-camper.signups', '-activity.signups')
+    
+    # Validations
+    @validates('time')
+    def validate_time(self, key, time):
+        if not isinstance(time, int) or time < 0 or time > 23:
+            raise ValueError("Time must be between 0 and 23")
+        return time
+    
+    def __repr__(self):
+        return f'<Signup {self.id}: Camper {self.camper_id} -> Activity {self.activity_id}>'
 
             
     
