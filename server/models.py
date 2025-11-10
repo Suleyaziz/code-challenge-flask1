@@ -12,11 +12,11 @@ class Camper(db.Model, SerializerMixin):
     name = db.Column(db.String, nullable=False)
     age = db.Column(db.Integer, nullable=False)
     
-    # Relationships - FIXED: relationships (not relationships)
+    # Relationships
     signups = db.relationship('Signup', back_populates='camper', cascade='all, delete-orphan')
-    activities = db.relationship('Activity', secondary='signups', back_populates='campers')  # FIXED: relationship
+    activities = db.relationship('Activity', secondary='signups', back_populates='campers')
     
-    # Serialization - FIXED: serialize_rules (not serializer)
+    # Serialization rules
     serialize_rules = ('-signups.camper', '-activities.campers')
     
     @validates('name')
@@ -66,7 +66,6 @@ class Signup(db.Model, SerializerMixin):
     # Serialization rules
     serialize_rules = ('-camper.signups', '-activity.signups')
     
-    # Validations
     @validates('time')
     def validate_time(self, key, time):
         if not isinstance(time, int) or time < 0 or time > 23:
